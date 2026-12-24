@@ -29,6 +29,8 @@ tar tzf /tmp/pulsara-dl/p.tgz >/dev/null
 id pulsara >/dev/null 2>&1 || useradd --system --home $APP --shell /usr/sbin/nologin pulsara
 rm -rf $APP/public $APP/server.js $APP/package.json
 tar xzf /tmp/pulsara-dl/p.tgz -C $APP
+mkdir -p $APP/research
+curl -fsSL "$BASE/history-track.json.gz" -o $APP/research/history-track.json.gz.new && mv $APP/research/history-track.json.gz.new $APP/research/history-track.json.gz || echo "History data skipped (Time Machine will use live data only)"
 mkdir -p $APP/data
 chown -R pulsara:pulsara $APP
 rm -rf /tmp/pulsara-dl
