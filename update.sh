@@ -24,7 +24,15 @@ TS=$(date -u +%Y%m%d-%H%M%S); REL="$REL_ROOT/$COMMIT"; BK="$BK_ROOT/$TS"
 mkdir -p "$REL" "$BK"; chmod 700 "$BK_ROOT" "$BK"
 
 say "1/6 Downloading commit ${COMMIT:0:7} and checking it"
-curl -fsSL "$REPO/$COMMIT/pulsara.b64" -o "$REL/pulsara.b64"
+# large packages come in parts (pulsara.b64.01, .02, ...); joined they must match the checksum below
+rm -f "$REL/pulsara.b64"
+if curl -fsSL "$REPO/$COMMIT/pulsara.b64.01" -o "$REL/part.01" 2>/dev/null; then
+  cat "$REL/part.01" > "$REL/pulsara.b64"; i=2
+  while P=$(printf '%02d' $i) && curl -fsSL "$REPO/$COMMIT/pulsara.b64.$P" -o "$REL/part.$P" 2>/dev/null; do cat "$REL/part.$P" >> "$REL/pulsara.b64"; i=$((i+1)); done
+  rm -f "$REL"/part.*; echo "Downloaded the package in $((i-1)) parts."
+else
+  curl -fsSL "$REPO/$COMMIT/pulsara.b64" -o "$REL/pulsara.b64"
+fi
 GOT=$(sha256sum "$REL/pulsara.b64" | cut -d' ' -f1)
 echo "expected $WANT"; echo "received $GOT"
 [ "$GOT" = "$WANT" ] || die "package checksum does not match. Nothing was changed."
