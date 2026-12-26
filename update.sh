@@ -49,7 +49,8 @@ echo "(data folder is never replaced)"
 
 say "3/6 Backing up the current version"
 tar czf "$BK/code.tgz" -C "$APP" --exclude=./data --exclude=./research .
-[ -d "$APP/data" ] && tar czf "$BK/data.tgz" -C "$APP" data
+# the live service keeps writing to data while it is copied; tar then exits 1 ("file changed"), which still leaves a valid archive
+if [ -d "$APP/data" ]; then rc=0; tar --warning=no-file-changed -czf "$BK/data.tgz" -C "$APP" data || rc=$?; [ "$rc" -le 1 ] || die "data backup failed. Nothing was changed."; fi
 cp -a /etc/systemd/system/pulsara.service "$BK/" 2>/dev/null || true
 tar tzf "$BK/code.tgz" >/dev/null || die "code backup check failed. Nothing was changed."
 [ -f "$BK/data.tgz" ] && { tar tzf "$BK/data.tgz" >/dev/null || die "data backup check failed. Nothing was changed."; }
