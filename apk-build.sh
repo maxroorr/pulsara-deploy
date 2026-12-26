@@ -44,7 +44,7 @@ ls $B/classes/co/nexorallc/pulsarawallet/MainActivity.class >/dev/null || { echo
 nice $BT/d8 --release --lib $PLAT --min-api 26 --output $B/dex $(find $B/classes -name '*.class')
 (cd $B/dex && zip -q -j $B/base.apk classes.dex)
 $BT/zipalign -p -f 4 $B/base.apk $B/aligned.apk
-$BT/apksigner sign --ks $WORK/release.jks --ks-key-alias pulsara --ks-pass file:$WORK/.pw --key-pass file:$WORK/.pw --out $B/pulsara-wallet.apk $B/aligned.apk
+$BT/apksigner sign --ks $WORK/release.jks --ks-key-alias pulsara --ks-pass file:$WORK/.pw --out $B/pulsara-wallet.apk $B/aligned.apk
 $BT/apksigner verify $B/pulsara-wallet.apk && echo "Signature OK"
 say "6/7 Publishing"
 mkdir -p $OUT
