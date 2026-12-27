@@ -96,8 +96,9 @@ EOF
 systemctl daemon-reload
 systemctl enable --now pulsara-chain >/dev/null 2>&1
 say "Waiting for the chain to produce blocks"
-for i in $(seq 1 60); do B=$(curl -s -m 2 -X POST -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://127.0.0.1:$P_RPC | sed -n 's/.*"result":"\(0x[0-9a-f]*\)".*/\1/p'); [ -n "$B" ] && [ "$((B))" -gt 2 ] && break; sleep 2; done
-echo "Chain block: $((B))"; [ "$((B))" -gt 2 ] || { echo "Chain did not start. Log:"; journalctl -u pulsara-chain -n 30 --no-pager; exit 1; }
+B=""; for i in $(seq 1 90); do B=$( (curl -s -m 2 -X POST -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' http://127.0.0.1:$P_RPC || true) | sed -n 's/.*"result":"\(0x[0-9a-f]*\)".*/\1/p' || true); [ -n "$B" ] && [ "$((B))" -gt 2 ] && break; sleep 2; done
+B=${B:-0x0}
+echo "Chain block: $((B))"; systemctl is-active pulsara-chain || true; [ "$((B))" -gt 2 ] || { echo "Chain did not start. Log:"; journalctl -u pulsara-chain -n 30 --no-pager; exit 1; }
 
 if [ ! -f $ROOT/contracts/build/deployment.json ]; then
   say "Deploying Pulsara DEX + Token Factory contracts"
